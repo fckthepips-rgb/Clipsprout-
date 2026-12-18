@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClipSprout: caption, hashtag and hook help for TikTok</title>
+  <meta name="description" content="Paste a TikTok video link and get free caption, hashtag and hook ideas. No login needed.">
+  <meta name="theme-color" content="#f8f9fa">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#submit">Skip to the form</a>
+
+  <header class="site-header">
+    <div class="nav-bar">
+      <a class="brand" href="#home">
+        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="40" height="40">
+        <span>ClipSprout</span>
+      </a>
+      <span class="badge">No login</span>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="nav-links" class="nav-links" aria-label="Main">
+        <a href="#home">Home</a>
+        <a href="#services">Free Services</a>
+        <a href="#submit">Submit Video</a>
+        <a href="#status">Status</a>
+        <a href="#results">Results</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <h1>Free TikTok Views Trial</h1>
+      <p>Paste your video link and get free caption, hashtag and hook ideas to help your post earn more views.</p>
+      <p class="note">ClipSprout does not add, sell or send views. Your views come from real people on TikTok.</p>
+    </section>
+
+    <section id="submit" class="card form-card" aria-labelledby="submit-title">
+      <h2 id="submit-title" class="visually-hidden">Submit Video</h2>
+      <noscript><p class="alert">Please turn on JavaScript to use this form.</p></noscript>
+      <form id="video-form" novalidate>
+        <label for="url">TikTok Video Link</label>
+        <div class="url-input">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21v-6h4v6zm7 0V10h4v11zm7 0V3h4v18z"/></svg>
+          <input id="url" name="url" type="url" inputmode="url" autocomplete="off" maxlength="500"
+                 placeholder="https://vt.tiktok.com/ZS..." aria-describedby="url-message" required>
+        </div>
+        <p class="field-message" id="url-message" aria-live="polite"></p>
+
+        <label for="service">Service</label>
+        <select id="service" name="service">
+          {% for key, item in services.items() %}
+          <option value="{{ key }}" data-needs-topic="{{ 'yes' if item.needs_topic else 'no' }}">{{ item.label }}</option>
+          {% endfor %}
+        </select>
+        <p class="field-message" id="service-message" aria-live="polite"></p>
+
+        <label for="topic">What is the video about? <small id="topic-hint">(optional)</small></label>
+        <input id="topic" name="topic" type="text" maxlength="60" placeholder="e.g. chicken adobo, phone repair"
+               aria-describedby="topic-message">
+        <p class="field-message" id="topic-message" aria-live="polite"></p>
+
+        <label for="tone">Tone</label>
+        <select id="tone" name="tone">
+          {% for key, label in tones.items() %}
+          <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <p class="field-message" id="tone-message" aria-live="polite"></p>
+
+        <details id="caption-details">
+          <summary>Add your current caption (optional)</summary>
+          <label for="caption" class="visually-hidden">Current caption</label>
+          <textarea id="caption" name="caption" rows="4" maxlength="4000"
+                    placeholder="Paste your caption here. If left empty, we use the one TikTok returns."
+                    aria-describedby="caption-message"></textarea>
+          <p class="field-message" id="caption-message" aria-live="polite"></p>
+        </details>
+
+        <button type="submit" class="button primary large" id="submit-button">Get free ideas</button>
+        <p class="form-footnote">Free, no account and no password. We never ask for your TikTok login.</p>
+      </form>
+    </section>
+
+    <section id="services" class="section" aria-labelledby="services-title">
+      <h2 id="services-title">Free Services</h2>
+      <div class="service-grid">
+        {% for key, item in services.items() %}
+        <article class="card service-card">
+          <h3>{{ item.label }}</h3>
+          <p>{{ item.summary }}</p>
+          <button type="button" class="button outline" data-service="{{ key }}">Use this service</button>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="status" class="section" aria-labelledby="status-title">
+      <h2 id="status-title">Processing Status</h2>
+      <div class="card">
+        <div id="status-current" aria-live="polite">
+          <p class="muted">Nothing is being processed. Submit a video link to start.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Open a saved request</h3>
+        <form id="lookup-form" class="inline-form" novalidate>
+          <label for="lookup-id" class="visually-hidden">Request ID</label>
+          <input id="lookup-id" type="text" maxlength="32" autocomplete="off" placeholder="Request ID">
+          <button type="submit" class="button outline">Open</button>
+        </form>
+        <p class="field-message" id="lookup-message" aria-live="polite"></p>
+
+        <h3>Recent requests on this device</h3>
+        <ul id="recent-list" class="recent-list"></ul>
+        <p id="recent-empty" class="muted">No recent requests yet.</p>
+      </div>
+    </section>
+
+    <section id="results" class="section" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <div id="results-body">
+        <div class="card"><p class="muted">Your results will appear here.</p></div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <h2 id="faq-title">FAQ</h2>
+      <details class="card">
+        <summary>Will this give my video views?</summary>
+        <p>Not directly. It gives you ideas for your caption, hashtags and opening. Whether people watch depends on the video itself and on TikTok, so no result is guaranteed.</p>
+      </details>
+      <details class="card">
+        <summary>Why not send free views like other sites?</summary>
+        <p>TikTok's Community Guidelines do not allow trading services that artificially boost engagement. Using one can put your account at risk.</p>
+      </details>
+      <details class="card">
+        <summary>What can ClipSprout see about my video?</summary>
+        <p>Only the public details TikTok provides for embedding: mainly the caption, creator name and thumbnail. It cannot watch the video or see its views, likes or watch time.</p>
+      </details>
+      <details class="card">
+        <summary>Are the ideas written by AI?</summary>
+        <p>No. They come from templates filled in with your topic, and the caption check follows a fixed list of rules. Edit every draft so it matches your video.</p>
+      </details>
+      <details class="card">
+        <summary>Which links work?</summary>
+        <p>Public video links such as tiktok.com/@name/video/…, vm.tiktok.com/…, vt.tiktok.com/… and tiktok.com/t/…. Profile, LIVE and photo post links are not supported.</p>
+      </details>
+      <details class="card">
+        <summary>What do you save?</summary>
+        <p>Your link, topic, caption and results are stored so you can reopen them. Anyone who has the request ID can open that request. Use Delete to remove it. Contact messages are stored until the site owner removes them.</p>
+      </details>
+    </section>
+
+    <section id="contact" class="section" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <div class="card">
+        <form id="contact-form" novalidate>
+          <label for="contact-name">Name</label>
+          <input id="contact-name" name="name" type="text" maxlength="80" autocomplete="name" aria-describedby="name-message">
+          <p class="field-message" id="name-message" aria-live="polite"></p>
+
+          <label for="contact-email">Email</label>
+          <input id="contact-email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-message">
+          <p class="field-message" id="email-message" aria-live="polite"></p>
+
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" rows="4" maxlength="2000" aria-describedby="message-message"></textarea>
+          <p class="field-message" id="message-message" aria-live="polite"></p>
+
+          <div class="trap" aria-hidden="true">
+            <label for="contact-website">Leave this empty</label>
+            <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <button type="submit" class="button primary">Send message</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ClipSprout is an independent tool. It is not affiliated with or endorsed by TikTok.</p>
+    <p><a href="#home">Back to top</a></p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

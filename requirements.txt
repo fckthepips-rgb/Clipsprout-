@@ -1,0 +1,4 @@
+Flask>=3.0,<4
+python-dotenv>=1.0,<2
+# Production web server for Linux hosts. Not needed to run on your own machine.
+gunicorn>=22 ; sys_platform == "linux"
